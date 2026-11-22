@@ -7,7 +7,7 @@
   "Return the filepath for the current day's journal entry.
 Format: ~/org/journal/DD-MM-YYYY.org.gpg"
   (expand-file-name
-   (format-time-string "journal/%Y-%m-%d.org.gpg")
+   (format-time-string "journal/%Y-%m-%d.org")
    "~/org/"))
 
 (defun create-or-open-current-journal-entry ()
@@ -29,12 +29,15 @@ Format: ~/org/journal/DD-MM-YYYY.org.gpg"
         (floor (org-time-convert-to-integer (time-since org-clock-start-time)) 60))
      "no active clocks!")))
 
+(setq org-agenda-files
+      (directory-files-recursively "~/org/projects/" "\\.org\\'"))
+(add-to-list 'org-agenda-files (current-journal-entry-path))
+
 (use-package org
   :ensure nil
   :config
   (require 'org-habit)
   (setq org-directory org-dir
-        org-agenda-files '("projects/gtd.org" "projects/events.org" "projects/backlog.org" "projects/routines.org")
         org-log-into-drawer t
         org-log-done t
         org-use-fast-todo-selection t
@@ -47,8 +50,7 @@ Format: ~/org/journal/DD-MM-YYYY.org.gpg"
         org-habit-following-days 3
         org-attach-directory (expand-file-name "~/org/attachments")
         org-agenda-prefix-format '((agenda . " %i %-5:c%?-5t% s"))
-        org-agenda-overriding-columns-format
-        "%100ITEM  %TODO %7EFFORT %PRIORITY     100%TAGS"))
+        org-agenda-overriding-columns-format "%100ITEM  %TODO %7EFFORT %PRIORITY     100%TAGS"))
 
 ;; Evil's normal state shadows `org-mode-map', so RET has to be bound on the
 ;; `evil-org-mode' minor mode to reach `org-open-at-point'.
@@ -62,6 +64,10 @@ Format: ~/org/journal/DD-MM-YYYY.org.gpg"
          "* %? :drill:\n[]\n")
         ("t" "Project Todo" entry
          (file+headline "projects/gtd.org" "inbox")
+         (file "templates/todo.org"))
+	("f" "fast task" entry
+         (file+headline (lambda () (current-journal-entry-path))
+                        "tasks")
          (file "templates/todo.org"))
         ("b" "temp daily note" entry
          (file+headline (lambda () (current-journal-entry-path))
@@ -109,5 +115,6 @@ Format: ~/org/journal/DD-MM-YYYY.org.gpg"
 (global-set-key (kbd "C-c o i") #'org-clock-in)
 (global-set-key (kbd "C-c o o") #'org-clock-out)
 (global-set-key (kbd "C-c o p") #'org-pomodoro)
+(global-set-key (kbd "C-c o g") #'org-clock-goto)
 
 (provide 'init-org)
