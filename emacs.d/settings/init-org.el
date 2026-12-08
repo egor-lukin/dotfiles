@@ -29,9 +29,11 @@ Format: ~/org/journal/DD-MM-YYYY.org.gpg"
         (floor (org-time-convert-to-integer (time-since org-clock-start-time)) 60))
      "no active clocks!")))
 
-(setq org-agenda-files
-      (directory-files-recursively "~/org/projects/" "\\.org\\'"))
-(add-to-list 'org-agenda-files (current-journal-entry-path))
+;; (setq org-agenda-files
+;;       (directory-files-recursively "~/org/projects/" "\\.org\\'"))
+;; (add-to-list 'org-agenda-files (current-journal-entry-path))
+
+(setq org-agenda-files '("~/org/projects/gtd.org" "~/org/projects/events.org" "~/org/projects/backlog.org"))
 
 (use-package org
   :ensure nil
