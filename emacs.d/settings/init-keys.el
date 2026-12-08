@@ -15,6 +15,10 @@
 
 (use-package evil-collection
   :after evil
+  :init
+  (setq evil-collection-binding-overrides
+	'((repl-submit  :state insert)
+	  (repl-newline :state normal)))
   :config
   (evil-collection-init))
 
@@ -64,27 +68,12 @@
   "u"   '(universal-argument :which-key "universal arg")
   "."   '(dired-jump :which-key "dired jump")
 
-  "f"   '(:ignore t :which-key "file")
-  "f f" '(find-file :which-key "find file")
-  "f s" '(save-buffer :which-key "save")
-  "f S" '(write-file :which-key "save as")
-  "f r" '(recentf-open-files :which-key "recent")
-
-  "b"   '(:ignore t :which-key "buffer/bookmark")
-  "b b" '(consult-buffer :which-key "switch buffer")
-  "b k" '(kill-current-buffer :which-key "kill buffer")
-  "b r" '(revert-buffer :which-key "revert")
-
   "w"   '(:keymap evil-window-map :which-key "window")
-  "h"   '(:keymap help-map :which-key "help")
-
-  "s"   '(:ignore t :which-key "search")
-  "s s" '(consult-line :which-key "line")
-  "s p" '(consult-ripgrep :which-key "project")
-  "s d" '(consult-fd :which-key "find file by name")
   )
 
-(unless (termux-p)
-  (setq x-super-keysym 'meta))
+(global-set-key (kbd "C-c w u") #'winner-undo)
+(global-set-key (kbd "C-c w p") #'winner-redo)
+
+(setq x-super-keysym 'meta)
 
 (provide 'init-keys)
